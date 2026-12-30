@@ -1,0 +1,20 @@
+node_modules
+dist
+coverage
+*.local
+.DS_Store
+.vite
+*.tsbuildinfo
+
+# local env + sqlite dev database
+.env
+*.db
+*.db-journal
+
+# generated / build artifacts
+server/generated
+storybook-static
+playwright-report
+test-results
+
+.husky/_

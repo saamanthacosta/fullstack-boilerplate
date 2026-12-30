@@ -1,0 +1,35 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "schedule": ["before 6am on monday"],
+  "labels": ["dependencies"],
+  "packageRules": [
+    {
+      "groupName": "prisma",
+      "matchPackageNames": ["prisma", "@prisma/client", "@prisma/adapter-better-sqlite3"]
+    },
+    {
+      "groupName": "tanstack query",
+      "matchPackageNames": ["@tanstack/react-query", "@tanstack/vue-query"]
+    },
+    {
+      "groupName": "storybook",
+      "matchPackageNames": ["storybook", "@storybook/react-vite"]
+    },
+    {
+      "groupName": "eslint",
+      "matchPackageNames": [
+        "eslint",
+        "@eslint/js",
+        "typescript-eslint",
+        "eslint-config-prettier",
+        "eslint-plugin-jsx-a11y",
+        "eslint-plugin-react-hooks",
+        "eslint-plugin-react-refresh",
+        "eslint-plugin-vue",
+        "eslint-plugin-vuejs-accessibility",
+        "vue-eslint-parser"
+      ]
+    }
+  ]
+}

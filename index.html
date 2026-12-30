@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Reusable frontend boilerplate with semantic design tokens, accessible base components, and responsive patterns."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Frontend Boilerplate</title>
+    <script>
+      // Apply the stored theme before first paint so dark mode never flashes.
+      (function () {
+        try {
+          var stored = localStorage.getItem('ui-theme') || 'system';
+          var dark =
+            stored === 'dark' ||
+            (stored === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', dark);
+          document.documentElement.dataset.theme = stored;
+          document.documentElement.dataset.palette =
+            localStorage.getItem('ui-palette') || 'green-forest';
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        } catch (error) {
+          // Storage can be unavailable in private or embedded contexts; fall back to light.
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

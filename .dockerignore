@@ -1,0 +1,17 @@
+node_modules
+dist
+coverage
+.git
+.github
+.env
+*.db
+*.db-journal
+**/*.db
+**/*.db-journal
+.husky
+server/generated
+storybook-static
+playwright-report
+test-results
+*.log
+.DS_Store

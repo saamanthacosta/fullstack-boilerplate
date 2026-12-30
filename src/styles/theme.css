@@ -1,0 +1,821 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Explicit breakpoint tokens. Keep in sync with src/lib/breakpoints.ts —
+ * `npm run check:theme` verifies parity.
+ *
+ * Modal behavior: BaseModal is a drawer below `lg` (mobile + tablet) and a
+ * centered dialog at `lg` and up (desktop).
+ */
+@theme {
+  --breakpoint-xs: 30rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
+
+  --font-sans:
+    'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display:
+    'Fraunces Variable', 'Fraunces', ui-serif, Georgia, Cambria, 'Times New Roman', serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/*
+ * Semantic color tokens.
+ *
+ * Raw custom properties live on `:root` (light) and `.dark` (dark) with
+ * identical names. `@theme inline` maps them to `--color-*` so Tailwind emits
+ * `var(--token)` utilities that switch at runtime.
+ *
+ * Base values below are the default `green-forest` palette. The color-palette
+ * blocks after `.dark` override the brand tokens (primary, secondary, accent,
+ * ring) for every `data-palette` option, in both light and dark mode.
+ *
+ * Components MUST use these semantic utilities (bg-surface, text-foreground,
+ * border-border, ...) instead of raw hex values or Tailwind palette colors.
+ * `npm run check:theme` enforces light/dark parity, palette parity, and WCAG
+ * contrast for every palette in both modes.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-surface: var(--destructive-surface);
+  --color-destructive-border: var(--destructive-border);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-success-border: var(--success-border);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-warning-border: var(--warning-border);
+  --color-info: var(--info);
+  --color-info-surface: var(--info-surface);
+  --color-info-border: var(--info-border);
+  --color-overlay: var(--overlay);
+}
+
+:root {
+  color-scheme: light;
+
+  --background: #fbfaf8;
+  --surface: #ffffff;
+  --surface-muted: #f3f1ed;
+  --foreground: #1b1a17;
+  --muted-foreground: #5f5a52;
+  --primary: #1f5d4a;
+  --primary-hover: #174a3b;
+  --primary-foreground: #ffffff;
+  --secondary: #e3eee8;
+  --secondary-foreground: #1b1a17;
+  --accent: #ddebe4;
+  --accent-foreground: #174a3b;
+  --border: #e0dad0;
+  --input: #7d7568;
+  --ring: #1f5d4a;
+  --destructive: #b42318;
+  --destructive-hover: #912018;
+  --destructive-foreground: #ffffff;
+  --destructive-surface: #fef3f2;
+  --destructive-border: #fecdca;
+  --success: #067647;
+  --success-surface: #ecfdf3;
+  --success-border: #abefc6;
+  --warning: #b54708;
+  --warning-surface: #fffaeb;
+  --warning-border: #fedf89;
+  --info: #175cd3;
+  --info-surface: #eff8ff;
+  --info-border: #b2ddff;
+  --overlay: #1b1a1780;
+  --image-outline: oklch(0 0 0 / 0.1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #11100e;
+  --surface: #1b1916;
+  --surface-muted: #26231f;
+  --foreground: #f5f1ea;
+  --muted-foreground: #b3aca0;
+  --primary: #7ac7a8;
+  --primary-hover: #9ad7be;
+  --primary-foreground: #0b2019;
+  --secondary: #24352e;
+  --secondary-foreground: #f5f1ea;
+  --accent: #243d33;
+  --accent-foreground: #d5efe2;
+  --border: #48423a;
+  --input: #9b9386;
+  --ring: #7ac7a8;
+  --destructive: #f97066;
+  --destructive-hover: #fda29b;
+  --destructive-foreground: #2a0a08;
+  --destructive-surface: #3b1512;
+  --destructive-border: #7a2a23;
+  --success: #6ce9a6;
+  --success-surface: #0b2e1d;
+  --success-border: #1d6b45;
+  --warning: #fec84b;
+  --warning-surface: #362507;
+  --warning-border: #7a5b16;
+  --info: #84adff;
+  --info-surface: #10234a;
+  --info-border: #2a4a8a;
+  --overlay: #000000b3;
+  --image-outline: oklch(1 0 0 / 0.1);
+}
+
+/*
+ * Color palettes (`data-palette`), 8 families × 3 types = 24 options.
+ *
+ * Each block overrides only brand tokens; neutrals, status tones, and spacing
+ * are inherited from `:root` / `.dark`. Keep light and dark blocks paired with
+ * the same selector id and update `src/lib/palettes.ts` when adding an option.
+ * `npm run check:theme` validates every palette in both modes.
+ *
+ * Usage: <html data-palette="blue-ocean"> (see ThemeProvider), or scope a
+ * preview card with <div data-palette="red-crimson"> — tokens inherit.
+ */
+/* Blue */
+[data-palette='blue-sky'] {
+  --primary: #0369a1;
+  --primary-hover: #075985;
+  --primary-foreground: #ffffff;
+  --secondary: #e0f2fe;
+  --accent: #e0f2fe;
+  --accent-foreground: #075985;
+  --ring: #0369a1;
+}
+
+.dark[data-palette='blue-sky'],
+.dark [data-palette='blue-sky'] {
+  --primary: #7dd3fc;
+  --primary-hover: #bae6fd;
+  --primary-foreground: #082f49;
+  --secondary: #172f3f;
+  --accent: #0a3b57;
+  --accent-foreground: #bae6fd;
+  --ring: #7dd3fc;
+}
+[data-palette='blue-ocean'] {
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-foreground: #ffffff;
+  --secondary: #dbeafe;
+  --accent: #dbeafe;
+  --accent-foreground: #1e40af;
+  --ring: #1d4ed8;
+}
+
+.dark[data-palette='blue-ocean'],
+.dark [data-palette='blue-ocean'] {
+  --primary: #93c5fd;
+  --primary-hover: #bfdbfe;
+  --primary-foreground: #172554;
+  --secondary: #1e2a44;
+  --accent: #1e3a8a;
+  --accent-foreground: #bfdbfe;
+  --ring: #93c5fd;
+}
+[data-palette='blue-cobalt'] {
+  --primary: #2547c9;
+  --primary-hover: #1d3aa3;
+  --primary-foreground: #ffffff;
+  --secondary: #dde5ff;
+  --accent: #dde5ff;
+  --accent-foreground: #1e3a8a;
+  --ring: #2547c9;
+}
+
+.dark[data-palette='blue-cobalt'],
+.dark [data-palette='blue-cobalt'] {
+  --primary: #a5b4fc;
+  --primary-hover: #c7d2fe;
+  --primary-foreground: #1e1b4b;
+  --secondary: #23284a;
+  --accent: #312e81;
+  --accent-foreground: #c7d2fe;
+  --ring: #a5b4fc;
+}
+
+/* Green */
+[data-palette='green-mint'] {
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --primary-foreground: #ffffff;
+  --secondary: #ccfbf1;
+  --accent: #ccfbf1;
+  --accent-foreground: #115e59;
+  --ring: #0f766e;
+}
+
+.dark[data-palette='green-mint'],
+.dark [data-palette='green-mint'] {
+  --primary: #5eead4;
+  --primary-hover: #99f6e4;
+  --primary-foreground: #042f2e;
+  --secondary: #143633;
+  --accent: #0d3f3c;
+  --accent-foreground: #99f6e4;
+  --ring: #5eead4;
+}
+[data-palette='green-forest'] {
+  --primary: #1f5d4a;
+  --primary-hover: #174a3b;
+  --primary-foreground: #ffffff;
+  --secondary: #e3eee8;
+  --accent: #ddebe4;
+  --accent-foreground: #174a3b;
+  --ring: #1f5d4a;
+}
+
+.dark[data-palette='green-forest'],
+.dark [data-palette='green-forest'] {
+  --primary: #7ac7a8;
+  --primary-hover: #9ad7be;
+  --primary-foreground: #0b2019;
+  --secondary: #24352e;
+  --accent: #243d33;
+  --accent-foreground: #d5efe2;
+  --ring: #7ac7a8;
+}
+[data-palette='green-emerald'] {
+  --primary: #047857;
+  --primary-hover: #065f46;
+  --primary-foreground: #ffffff;
+  --secondary: #d1fae5;
+  --accent: #d1fae5;
+  --accent-foreground: #065f46;
+  --ring: #047857;
+}
+
+.dark[data-palette='green-emerald'],
+.dark [data-palette='green-emerald'] {
+  --primary: #6ee7b7;
+  --primary-hover: #a7f3d0;
+  --primary-foreground: #022c22;
+  --secondary: #143229;
+  --accent: #053d2e;
+  --accent-foreground: #a7f3d0;
+  --ring: #6ee7b7;
+}
+
+/* Red */
+[data-palette='red-coral'] {
+  --primary: #b93c2c;
+  --primary-hover: #9a2f23;
+  --primary-foreground: #ffffff;
+  --secondary: #ffe4de;
+  --accent: #ffe4de;
+  --accent-foreground: #9a2f23;
+  --ring: #b93c2c;
+}
+
+.dark[data-palette='red-coral'],
+.dark [data-palette='red-coral'] {
+  --primary: #ff9e8a;
+  --primary-hover: #ffb8a8;
+  --primary-foreground: #3a0d09;
+  --secondary: #3a2420;
+  --accent: #5a211b;
+  --accent-foreground: #ffc9bc;
+  --ring: #ff9e8a;
+}
+[data-palette='red-crimson'] {
+  --primary: #a61b1b;
+  --primary-hover: #861616;
+  --primary-foreground: #ffffff;
+  --secondary: #fee2e2;
+  --accent: #fee2e2;
+  --accent-foreground: #861616;
+  --ring: #a61b1b;
+}
+
+.dark[data-palette='red-crimson'],
+.dark [data-palette='red-crimson'] {
+  --primary: #f87171;
+  --primary-hover: #fca5a5;
+  --primary-foreground: #450a0a;
+  --secondary: #3a2222;
+  --accent: #751a1a;
+  --accent-foreground: #fecaca;
+  --ring: #f87171;
+}
+[data-palette='red-cherry'] {
+  --primary: #c81e1e;
+  --primary-hover: #a81818;
+  --primary-foreground: #ffffff;
+  --secondary: #ffedd5;
+  --accent: #fee2e2;
+  --accent-foreground: #a81818;
+  --ring: #c81e1e;
+}
+
+.dark[data-palette='red-cherry'],
+.dark [data-palette='red-cherry'] {
+  --primary: #fca5a5;
+  --primary-hover: #fecaca;
+  --primary-foreground: #450a0a;
+  --secondary: #3b1f1f;
+  --accent: #751a1a;
+  --accent-foreground: #fecaca;
+  --ring: #fca5a5;
+}
+
+/* Yellow */
+[data-palette='yellow-lemon'] {
+  --primary: #656300;
+  --primary-hover: #525000;
+  --primary-foreground: #ffffff;
+  --secondary: #fef9c3;
+  --accent: #fef9c3;
+  --accent-foreground: #525000;
+  --ring: #656300;
+}
+
+.dark[data-palette='yellow-lemon'],
+.dark [data-palette='yellow-lemon'] {
+  --primary: #fde68a;
+  --primary-hover: #fef3c7;
+  --primary-foreground: #422f00;
+  --secondary: #36311c;
+  --accent: #443b0b;
+  --accent-foreground: #fef08a;
+  --ring: #fde68a;
+}
+[data-palette='yellow-gold'] {
+  --primary: #785a00;
+  --primary-hover: #644900;
+  --primary-foreground: #ffffff;
+  --secondary: #fef3c7;
+  --accent: #fef3c7;
+  --accent-foreground: #644900;
+  --ring: #785a00;
+}
+
+.dark[data-palette='yellow-gold'],
+.dark [data-palette='yellow-gold'] {
+  --primary: #facc15;
+  --primary-hover: #fde047;
+  --primary-foreground: #3a2a00;
+  --secondary: #38301a;
+  --accent: #443607;
+  --accent-foreground: #fde68a;
+  --ring: #facc15;
+}
+[data-palette='yellow-honey'] {
+  --primary: #854d0e;
+  --primary-hover: #6f3f0a;
+  --primary-foreground: #ffffff;
+  --secondary: #ffedd5;
+  --accent: #fde68a;
+  --accent-foreground: #713f12;
+  --ring: #854d0e;
+}
+
+.dark[data-palette='yellow-honey'],
+.dark [data-palette='yellow-honey'] {
+  --primary: #fbbf24;
+  --primary-hover: #fcd34d;
+  --primary-foreground: #3b2200;
+  --secondary: #3a2d1a;
+  --accent: #4f3408;
+  --accent-foreground: #fde68a;
+  --ring: #fbbf24;
+}
+
+/* Orange */
+[data-palette='orange-peach'] {
+  --primary: #b24a16;
+  --primary-hover: #944012;
+  --primary-foreground: #ffffff;
+  --secondary: #ffedd5;
+  --accent: #ffedd5;
+  --accent-foreground: #9a3412;
+  --ring: #b24a16;
+}
+
+.dark[data-palette='orange-peach'],
+.dark [data-palette='orange-peach'] {
+  --primary: #fdba74;
+  --primary-hover: #fed7aa;
+  --primary-foreground: #431407;
+  --secondary: #3a2a1f;
+  --accent: #6b250e;
+  --accent-foreground: #fed7aa;
+  --ring: #fdba74;
+}
+[data-palette='orange-tangerine'] {
+  --primary: #c2410c;
+  --primary-hover: #9a3412;
+  --primary-foreground: #ffffff;
+  --secondary: #ffedd5;
+  --accent: #ffedd5;
+  --accent-foreground: #9a3412;
+  --ring: #c2410c;
+}
+
+.dark[data-palette='orange-tangerine'],
+.dark [data-palette='orange-tangerine'] {
+  --primary: #fb923c;
+  --primary-hover: #fdba74;
+  --primary-foreground: #431407;
+  --secondary: #3b2617;
+  --accent: #6b250e;
+  --accent-foreground: #fed7aa;
+  --ring: #fb923c;
+}
+[data-palette='orange-ember'] {
+  --primary: #c4320a;
+  --primary-hover: #9f2907;
+  --primary-foreground: #ffffff;
+  --secondary: #ffe4d1;
+  --accent: #ffd4b8;
+  --accent-foreground: #9a2a08;
+  --ring: #c4320a;
+}
+
+.dark[data-palette='orange-ember'],
+.dark [data-palette='orange-ember'] {
+  --primary: #ff8a4c;
+  --primary-hover: #ffa66b;
+  --primary-foreground: #3d1304;
+  --secondary: #3d2218;
+  --accent: #6f2209;
+  --accent-foreground: #ffd4b8;
+  --ring: #ff8a4c;
+}
+
+/* Pink */
+[data-palette='pink-blush'] {
+  --primary: #be185d;
+  --primary-hover: #9d174d;
+  --primary-foreground: #ffffff;
+  --secondary: #fce7f3;
+  --accent: #fce7f3;
+  --accent-foreground: #9d174d;
+  --ring: #be185d;
+}
+
+.dark[data-palette='pink-blush'],
+.dark [data-palette='pink-blush'] {
+  --primary: #f9a8d4;
+  --primary-hover: #fbcfe8;
+  --primary-foreground: #500724;
+  --secondary: #3a2330;
+  --accent: #701437;
+  --accent-foreground: #fbcfe8;
+  --ring: #f9a8d4;
+}
+[data-palette='pink-rose'] {
+  --primary: #be123c;
+  --primary-hover: #9f1239;
+  --primary-foreground: #ffffff;
+  --secondary: #ffe4e6;
+  --accent: #ffe4e6;
+  --accent-foreground: #9f1239;
+  --ring: #be123c;
+}
+
+.dark[data-palette='pink-rose'],
+.dark [data-palette='pink-rose'] {
+  --primary: #fda4af;
+  --primary-hover: #fecdd3;
+  --primary-foreground: #4c0519;
+  --secondary: #3b2228;
+  --accent: #73102f;
+  --accent-foreground: #fecdd3;
+  --ring: #fda4af;
+}
+[data-palette='pink-magenta'] {
+  --primary: #a21caf;
+  --primary-hover: #86198f;
+  --primary-foreground: #ffffff;
+  --secondary: #fae8ff;
+  --accent: #fae8ff;
+  --accent-foreground: #86198f;
+  --ring: #a21caf;
+}
+
+.dark[data-palette='pink-magenta'],
+.dark [data-palette='pink-magenta'] {
+  --primary: #f0abfc;
+  --primary-hover: #f5d0fe;
+  --primary-foreground: #4a044e;
+  --secondary: #33233a;
+  --accent: #65176a;
+  --accent-foreground: #f5d0fe;
+  --ring: #f0abfc;
+}
+
+/* Purple */
+[data-palette='purple-lavender'] {
+  --primary: #6d28d9;
+  --primary-hover: #5b21b6;
+  --primary-foreground: #ffffff;
+  --secondary: #ede9fe;
+  --accent: #ede9fe;
+  --accent-foreground: #5b21b6;
+  --ring: #6d28d9;
+}
+
+.dark[data-palette='purple-lavender'],
+.dark [data-palette='purple-lavender'] {
+  --primary: #c4b5fd;
+  --primary-hover: #ddd6fe;
+  --primary-foreground: #2e1065;
+  --secondary: #2b2540;
+  --accent: #4c1d95;
+  --accent-foreground: #ddd6fe;
+  --ring: #c4b5fd;
+}
+[data-palette='purple-violet'] {
+  --primary: #7e22ce;
+  --primary-hover: #6b21a8;
+  --primary-foreground: #ffffff;
+  --secondary: #f3e8ff;
+  --accent: #f3e8ff;
+  --accent-foreground: #6b21a8;
+  --ring: #7e22ce;
+}
+
+.dark[data-palette='purple-violet'],
+.dark [data-palette='purple-violet'] {
+  --primary: #d8b4fe;
+  --primary-hover: #e9d5ff;
+  --primary-foreground: #3b0764;
+  --secondary: #30243f;
+  --accent: #581c87;
+  --accent-foreground: #e9d5ff;
+  --ring: #d8b4fe;
+}
+[data-palette='purple-plum'] {
+  --primary: #701a75;
+  --primary-hover: #581c63;
+  --primary-foreground: #ffffff;
+  --secondary: #f6e3f7;
+  --accent: #f1d3f4;
+  --accent-foreground: #581c63;
+  --ring: #701a75;
+}
+
+.dark[data-palette='purple-plum'],
+.dark [data-palette='purple-plum'] {
+  --primary: #e4a6f5;
+  --primary-hover: #efc5fa;
+  --primary-foreground: #3b0a44;
+  --secondary: #322038;
+  --accent: #5b1b63;
+  --accent-foreground: #f0d0f7;
+  --ring: #e4a6f5;
+}
+
+/* Black / Grey */
+[data-palette='neutral-silver'] {
+  --primary: #475569;
+  --primary-hover: #334155;
+  --primary-foreground: #ffffff;
+  --secondary: #e2e8f0;
+  --accent: #e2e8f0;
+  --accent-foreground: #334155;
+  --ring: #475569;
+}
+
+.dark[data-palette='neutral-silver'],
+.dark [data-palette='neutral-silver'] {
+  --primary: #cbd5e1;
+  --primary-hover: #e2e8f0;
+  --primary-foreground: #0f172a;
+  --secondary: #262c36;
+  --accent: #334155;
+  --accent-foreground: #e2e8f0;
+  --ring: #cbd5e1;
+}
+[data-palette='neutral-graphite'] {
+  --primary: #1f2937;
+  --primary-hover: #111827;
+  --primary-foreground: #ffffff;
+  --secondary: #e5e7eb;
+  --accent: #e5e7eb;
+  --accent-foreground: #111827;
+  --ring: #1f2937;
+}
+
+.dark[data-palette='neutral-graphite'],
+.dark [data-palette='neutral-graphite'] {
+  --primary: #d1d5db;
+  --primary-hover: #e5e7eb;
+  --primary-foreground: #111827;
+  --secondary: #24262b;
+  --accent: #374151;
+  --accent-foreground: #f3f4f6;
+  --ring: #d1d5db;
+}
+[data-palette='neutral-onyx'] {
+  --primary: #0a0a0a;
+  --primary-hover: #262626;
+  --primary-foreground: #ffffff;
+  --secondary: #e5e5e5;
+  --accent: #e5e5e5;
+  --accent-foreground: #171717;
+  --ring: #0a0a0a;
+}
+
+.dark[data-palette='neutral-onyx'],
+.dark [data-palette='neutral-onyx'] {
+  --primary: #fafafa;
+  --primary-hover: #e5e5e5;
+  --primary-foreground: #0a0a0a;
+  --secondary: #262626;
+  --accent: #404040;
+  --accent-foreground: #f5f5f5;
+  --ring: #fafafa;
+}
+
+@layer base {
+  html {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Motion
+ *
+ * Modal open/close transitions use the Radix data-state attribute so both
+ * React and Vue share the same animation. Reduced-motion users get no motion.
+ * Buttons and pressable controls animate on click through their `active:scale`
+ * utilities (also disabled for reduced motion).
+ * ------------------------------------------------------------------------- */
+@keyframes modal-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-drawer-in {
+  from {
+    opacity: 0.6;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes modal-drawer-out {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0.6;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes modal-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes modal-dialog-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.96);
+  }
+}
+
+@keyframes press-pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.modal-overlay[data-state='open'] {
+  animation: modal-overlay-in 200ms ease-out both;
+}
+
+.modal-overlay[data-state='closed'] {
+  animation: modal-overlay-out 140ms ease-in both;
+}
+
+.modal-content[data-state='open'] {
+  animation: modal-drawer-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-content[data-state='closed'] {
+  animation: modal-drawer-out 160ms ease-in both;
+}
+
+@media (min-width: 64rem) {
+  .modal-content[data-state='open'] {
+    animation: modal-dialog-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .modal-content[data-state='closed'] {
+    animation: modal-dialog-out 150ms ease-in both;
+  }
+}
+
+.press-pop:active:not(:disabled):not([aria-disabled='true']) {
+  animation: press-pop 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay[data-state='open'],
+  .modal-overlay[data-state='closed'],
+  .modal-content[data-state='open'],
+  .modal-content[data-state='closed'],
+  .press-pop:active:not(:disabled):not([aria-disabled='true']) {
+    animation: none;
+  }
+}

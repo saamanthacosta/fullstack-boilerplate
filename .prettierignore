@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-vue
+coverage
+package-lock.json
+.husky
+server/generated
+public/mockServiceWorker.js
+storybook-static
+playwright-report
+test-results
